@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Activity: Managerial Financial Assessment Builder</title>
+<style>
+  :root{
+    --paper:#F6F1E6;
+    --paper-2:#EEE6D4;
+    --card:#FFFFFF;
+    --ink:#26201A;
+    --body:#463D33;
+    --muted:#6E6355;
+    --line:#E7DECC;
+    --line-2:#D7C9AE;
+
+    --evergreen:#0C4536;
+    --jade:#0E7C5A;      --jade-soft:#DCF1E8;   --jade-ink:#0A6047;
+    --amber:#AE6E0A;     --amber-soft:#FBEED2;  --amber-ink:#7E4F06;
+    --rust:#C1492A;      --rust-soft:#FBE3DA;   --rust-ink:#9A3A20;
+    --plum:#8A2E63;      --plum-soft:#F8E1EE;   --plum-ink:#6E2450;
+
+    --ok:#0F7A4E;   --ok-soft:#DEF2E5;
+    --warn:#B24418; --warn-soft:#FBE4D7;
+
+    --focus:#26201A;
+    --radius:16px;
+    --shadow:0 2px 0 rgba(38,32,26,.05), 0 12px 28px rgba(12,69,54,.12);
+    --shadow-sm:0 1px 0 rgba(38,32,26,.04), 0 5px 14px rgba(12,69,54,.09);
+    --sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono:"DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0; font-family:var(--sans); color:var(--body); background:var(--paper); background-image:radial-gradient(125% 55% at 100% 0%, var(--paper-2), transparent 55%); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased;}
+  body::before{content:""; position:fixed; inset:0; z-index:9999; pointer-events:none; background-image:var(--grain); opacity:.05; mix-blend-mode:multiply;}
+  .wrap{max-width:900px; margin:0 auto; padding:clamp(14px,3.5vw,36px);}
+  h1,h2,h3{color:var(--ink); letter-spacing:-.01em;}
+  p{margin:0 0 14px;}
+  .mono-kick{font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0;}
+
+  /* Hero */
+  .hero{position:relative; overflow:hidden; border-radius:24px; color:#fff; background:linear-gradient(135deg,var(--evergreen),#0E6A4F 60%,var(--jade)); padding:clamp(24px,5vw,44px); box-shadow:var(--shadow);}
+  .hero::after{content:""; position:absolute; inset:0; background-image:var(--grain); opacity:.12; mix-blend-mode:overlay; pointer-events:none;}
+  .hero .blob{position:absolute; border-radius:50%; pointer-events:none;}
+  .hero .blob.a{width:150px; height:150px; background:var(--amber); right:-30px; top:-42px; opacity:.9;}
+  .hero .blob.b{width:82px; height:82px; background:var(--rust); right:120px; bottom:-26px; opacity:.85;}
+  .hero .blob.c{width:60px; height:60px; background:var(--plum); right:206px; top:26px; opacity:.8;}
+  .hero > *{position:relative; z-index:1;}
+  .hero .tagrow{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+  .pill{font-family:var(--mono); font-size:12px; letter-spacing:.05em; font-weight:600; padding:6px 12px; border-radius:999px;}
+  .pill.solid{background:var(--amber); color:#fff;}
+  .pill.ghost{background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3);}
+  .hero h1{color:#fff; font-size:clamp(26px,4.6vw,40px); line-height:1.1; font-weight:800; margin:.1em 0 .35em;}
+  .hero p{color:rgba(255,255,255,.93); max-width:60ch; margin:0; font-size:clamp(15px,2.2vw,17.5px);}
+  .task-card{margin-top:18px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.26); border-radius:14px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start;}
+  .task-card .ic{flex:0 0 auto; color:#ffe3a6;}
+  .task-card p{color:#fff; font-size:14.5px;}
+  .task-card strong{color:#fff;}
+  .brandline{margin-top:18px; font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:rgba(255,255,255,.78);}
+
+  /* Progress rail */
+  .rail-wrap{margin:26px 0 6px;}
+  .rail-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .rail-top .t{font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);}
+  .rail-top .s{font-family:var(--mono); font-size:13px; font-weight:600; color:var(--ink);}
+  .rail{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;}
+  .rail::-webkit-scrollbar{display:none;}
+  .rail .node{display:flex; align-items:center; gap:6px; flex:1 1 0;}
+  .rail .box{flex:1 1 0; min-width:128px; display:flex; align-items:center; gap:9px; background:var(--card); border:1.5px solid var(--line-2); border-radius:12px; padding:10px 12px;}
+  .rail .rc{width:30px; height:30px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:var(--paper-2); color:var(--muted);}
+  .rail .rl .rn{font-family:var(--mono); font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted);}
+  .rail .rl .rt{font-size:13px; font-weight:700; color:var(--ink); line-height:1.15;}
+  .rail .arrow{color:var(--line-2); flex:0 0 auto;}
+  .rail .node:last-child .arrow{display:none;}
+  .rail .node.done .box{border-color:var(--ok); background:var(--ok-soft);}
+  .rail .node.done .rc{background:var(--ok); color:#fff;}
+  .rail .node.active .box{border-color:var(--accent,var(--jade)); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent,var(--jade)) 18%, transparent);}
+  .rail .node.active .rc{background:var(--accent,var(--jade)); color:#fff;}
+
+  /* Stage */
+  .stage{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(18px,3.5vw,28px); margin-top:18px;}
+  .stage[hidden]{display:none;}
+  .stage-head{display:flex; gap:14px; align-items:center; margin-bottom:6px;}
+  .icon-chip{width:48px; height:48px; border-radius:14px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:var(--shadow-sm); position:relative; overflow:hidden;}
+  .icon-chip::after{content:""; position:absolute; inset:0; background-image:var(--grain); opacity:.15; mix-blend-mode:overlay;}
+  .icon-chip svg{position:relative; z-index:1;}
+  .stage-head .st{font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; margin:0;}
+  .stage-head h2{font-size:clamp(20px,3vw,25px); margin:2px 0 0; font-weight:800;}
+  .stage-intro{color:var(--body); margin:12px 0 16px; font-size:15.5px;}
+
+  .evidence-box{background:var(--paper); border:1px solid var(--line-2); border-radius:14px; padding:14px 16px; margin-bottom:18px;}
+  .evidence-box .eb-k{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px;}
+  .signals{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+  .sig{display:inline-flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line-2); border-radius:10px; padding:7px 11px; font-size:13px; color:var(--body);}
+  .sig .v{font-family:var(--mono); font-weight:600; color:var(--ink);}
+  .ctx{font-size:13.5px; color:var(--muted); margin:0;}
+  .ctx + .ctx{margin-top:4px;}
+
+  .q-legend{font-weight:800; color:var(--ink); font-size:17px; margin:0 0 4px;}
+  .q-hint{font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.04em; margin:0 0 14px;}
+  fieldset{border:none; margin:0; padding:0; min-width:0;}
+  .opts{display:grid; gap:10px;}
+  .opt{display:flex; gap:12px; align-items:flex-start; cursor:pointer; background:#fff; border:2px solid var(--line-2); border-radius:13px; padding:13px 15px; transition:border-color .15s ease, background .15s ease, transform .1s ease;}
+  .opt:hover{border-color:var(--accent,var(--jade)); transform:translateY(-1px);}
+  .opt input{appearance:none; -webkit-appearance:none; margin:0; flex:0 0 auto; width:22px; height:22px; border:2px solid var(--line-2); background:#fff; cursor:pointer; margin-top:1px; display:grid; place-content:center;}
+  .opt input[type="radio"]{border-radius:50%;}
+  .opt input[type="checkbox"]{border-radius:6px;}
+  .opt input::after{content:""; width:10px; height:10px; transform:scale(0); transition:transform .12s ease; background:var(--accent,var(--jade));}
+  .opt input[type="radio"]::after{border-radius:50%;}
+  .opt input[type="checkbox"]::after{border-radius:3px;}
+  .opt input:checked{border-color:var(--accent,var(--jade));}
+  .opt input:checked::after{transform:scale(1);}
+  .opt .opt-txt{font-size:14.8px; color:var(--body);}
+  .opt.sel-correct{border-color:var(--ok); background:var(--ok-soft);}
+  .opt.sel-wrong{border-color:var(--warn); background:var(--warn-soft);}
+  .opt.reveal-key{border-color:var(--ok); background:var(--ok-soft);}
+  .opt.sel-lower{border-color:var(--amber); background:var(--amber-soft);}
+  .opt-tag{display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-family:var(--mono); font-size:11.5px; letter-spacing:.03em; font-weight:600; padding:3px 9px; border-radius:999px; background:#fff;}
+  .opt-tag.ok{color:var(--ok); border:1px solid var(--ok);}
+  .opt-tag.warn{color:var(--warn); border:1px solid var(--warn);}
+  .opt-tag.lower{color:var(--amber-ink); border:1px solid var(--amber);}
+
+  .prompt-msg{font-family:var(--mono); font-size:12.5px; color:var(--warn); margin-top:10px; display:none;}
+  .prompt-msg.show{display:block;}
+
+  .feedback{margin-top:18px; border-radius:14px; padding:15px 17px; display:none; border:1px solid var(--line-2); background:var(--paper);}
+  .feedback.show{display:block;}
+  .feedback .fh{display:flex; align-items:center; gap:10px; font-weight:800; color:var(--ink); margin-bottom:6px; font-size:15.5px;}
+  .feedback .fh .fic{flex:0 0 auto; display:inline-flex;}
+  .feedback.ok{background:var(--ok-soft); border-color:#a6dcbe;}
+  .feedback.ok .fh{color:var(--ok);}
+  .feedback.warn{background:var(--warn-soft); border-color:#eec1ac;}
+  .feedback.warn .fh{color:var(--warn);}
+  .feedback.note{background:var(--amber-soft); border-color:#ecd39a;}
+  .feedback.note .fh{color:var(--amber-ink);}
+  .feedback p{margin:0; font-size:14.6px; color:var(--body);}
+  .feedback p + p{margin-top:8px;}
+
+  .stage-nav{display:flex; gap:12px; align-items:center; margin-top:20px; flex-wrap:wrap;}
+  .btn{font-family:var(--sans); font-size:15px; font-weight:700; cursor:pointer; border-radius:12px; padding:12px 20px; border:2px solid transparent; display:inline-flex; align-items:center; gap:8px; transition:transform .1s ease, filter .15s ease;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--jade); color:#fff; box-shadow:var(--shadow-sm);}
+  .btn-primary:hover{filter:brightness(.96);}
+  .btn-dark{background:var(--evergreen); color:#fff;}
+  .btn-dark:hover{filter:brightness(1.15);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .stage-nav .spacer{flex:1;}
+  .stage-nav .backlink{background:none; border:none; color:var(--muted); font-family:var(--mono); font-size:13px; cursor:pointer; padding:8px 4px; display:inline-flex; align-items:center; gap:6px;}
+  .stage-nav .backlink:hover{color:var(--ink);}
+
+  /* Build-up assessment panel */
+  .draft{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:clamp(18px,3.5vw,26px); margin-top:18px;}
+  .draft[hidden]{display:none;}
+  .draft .dhead{display:flex; align-items:center; gap:12px; margin-bottom:4px;}
+  .draft .dhead h2{font-size:clamp(18px,2.6vw,22px); margin:0; font-weight:800;}
+  .draft .dsub{font-size:13.5px; color:var(--muted); margin:0 0 14px;}
+  .draft-list{display:grid; gap:10px;}
+  .drow{border:1px solid var(--line); border-left:5px solid var(--line-2); border-radius:0 12px 12px 0; padding:12px 15px; background:var(--paper); opacity:.6;}
+  .drow.filled{opacity:1; background:#fff;}
+  .drow .dk{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; letter-spacing:.07em; text-transform:uppercase; margin:0 0 4px; font-weight:600; color:var(--muted);}
+  .drow.filled[data-step="0"]{border-left-color:var(--jade);} .drow.filled[data-step="0"] .dk{color:var(--jade-ink);}
+  .drow.filled[data-step="1"]{border-left-color:var(--amber);} .drow.filled[data-step="1"] .dk{color:var(--amber-ink);}
+  .drow.filled[data-step="2"]{border-left-color:var(--rust);} .drow.filled[data-step="2"] .dk{color:var(--rust-ink);}
+  .drow.filled[data-step="3"]{border-left-color:var(--plum);} .drow.filled[data-step="3"] .dk{color:var(--plum-ink);}
+  .drow .dv{margin:0; font-size:14.4px; color:var(--ink);}
+  .drow .dv.pending{color:var(--muted); font-style:italic; font-size:13.5px;}
+  .draft .dnote{margin-top:16px; border-top:1px solid var(--line); padding-top:14px; font-size:14px; color:var(--body); display:none;}
+  .draft .dnote.show{display:block;}
+  .draft .dnote strong{color:var(--ink);}
+
+  /* Knowledge check */
+  .kc{margin-top:26px;}
+  .kc[hidden]{display:none;}
+  .kc-head{display:flex; gap:13px; align-items:center; margin-bottom:6px;}
+  .kc-head h2{font-size:clamp(21px,3.2vw,27px); margin:0; font-weight:800;}
+  .kc-q{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:20px; margin-top:16px;}
+  .kc-q legend{font-weight:800; color:var(--ink); font-size:16.5px; padding:0; line-height:1.35;}
+  .kc-q .qtag{font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--plum-ink); text-transform:uppercase; display:block; margin-bottom:6px;}
+  .kc-opts{display:grid; gap:10px; margin-top:14px;}
+  .kc-opt{display:flex; gap:12px; align-items:flex-start; text-align:left; width:100%; cursor:pointer; background:#fff; border:2px solid var(--line-2); border-radius:12px; padding:13px 15px; font-family:inherit; font-size:14.8px; color:var(--body); transition:border-color .15s ease, background .15s ease;}
+  .kc-opt:hover{border-color:var(--plum);}
+  .kc-opt .letter{flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:2px solid var(--line-2); font-family:var(--mono); font-weight:600; font-size:13px; color:var(--muted); display:flex; align-items:center; justify-content:center; background:var(--paper);}
+  .kc-opt[data-state="correct"]{border-color:var(--ok); background:var(--ok-soft);}
+  .kc-opt[data-state="correct"] .letter{border-color:var(--ok); background:var(--ok); color:#fff;}
+  .kc-opt[data-state="wrong"]{border-color:var(--warn); background:var(--warn-soft);}
+  .kc-opt[data-state="wrong"] .letter{border-color:var(--warn); background:var(--warn); color:#fff;}
+  .kc-opt[data-state="key"]{border-color:var(--ok); background:var(--ok-soft);}
+  .kc-fb{margin-top:13px; border-radius:12px; padding:13px 15px; font-size:14.5px; display:none; border:1px solid transparent;}
+  .kc-fb.show{display:block;}
+  .kc-fb.correct{background:var(--ok-soft); border-color:#a6dcbe; color:#0a5c3a;}
+  .kc-fb.wrong{background:var(--warn-soft); border-color:#eec1ac; color:#8a3210;}
+  .kc-fb .fh{font-weight:800; display:flex; align-items:center; gap:8px; margin-bottom:3px;}
+  .kc-retry{margin-top:12px; display:none; align-items:center; gap:7px; font-family:var(--sans); font-size:13.5px; font-weight:700; background:#fff; border:2px solid var(--line-2); color:var(--ink); border-radius:10px; padding:9px 14px; cursor:pointer;}
+  .kc-retry.show{display:inline-flex;}
+  .kc-retry:hover{border-color:var(--plum);}
+
+  footer{margin:32px 0 8px; font-family:var(--mono); font-size:12.5px; color:var(--muted); letter-spacing:.03em; text-align:center;}
+  .visually-hidden{position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
+
+  a:focus-visible, button:focus-visible, .opt:focus-within, input:focus-visible, .kc-opt:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--focus); outline-offset:3px; border-radius:10px;}
+  .hero a:focus-visible{outline-color:#ffe3a6;}
+
+  @media (max-width:560px){
+    .btn{width:100%; justify-content:center;}
+    .stage-nav .spacer{display:none;}
+    .stage-nav{flex-direction:column-reverse; align-items:stretch;}
+    .stage-nav .backlink{align-self:center;}
+    .rail .box{min-width:140px;}
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important; scroll-behavior:auto!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="blob a" aria-hidden="true"></span>
+    <span class="blob b" aria-hidden="true"></span>
+    <span class="blob c" aria-hidden="true"></span>
+    <div class="tagrow">
+      <span class="pill solid">Practice Activity</span>
+      <span class="pill ghost">Module 1 &middot; Section 4: Managerial Financial Decisions</span>
+    </div>
+    <h1>Managerial Financial Assessment Builder</h1>
+    <p>As a manager at HarborPoint Manufacturing, build a financially supported assessment one part at a time: position, evidence, implication, and the decision consideration it points to.</p>
+    <div class="task-card">
+      <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v5H4z"/><path d="M4 13h10v5H4z"/><path d="M17 13h3v7h-3z"/></svg></span>
+      <p><strong>Your task:</strong> Management is weighing the next phase of production expansion. Assemble an assessment from connected financial evidence, without letting one figure decide the outcome. Nothing here is graded or saved.</p>
+    </div>
+    <p class="brandline">Nexford University &middot; ACC2250 Accounting for Managers</p>
+  </header>
+
+  <!-- PROGRESS RAIL -->
+  <section class="rail-wrap" aria-label="Assessment framework and progress">
+    <div class="rail-top">
+      <span class="t">Assessment framework</span>
+      <span class="s" id="rail-step" aria-live="polite">Step 1 of 4: Financial Position</span>
+    </div>
+    <div class="rail" id="rail">
+      <div class="node active" data-i="0" style="--accent:var(--jade);">
+        <div class="box"><span class="rc" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4c0 3-4 7-4 7s-4-4-4-7a4 4 0 0 1 4-4z"/><path d="M5 20h14"/></svg></span><span class="rl"><span class="rn">Step 1</span><span class="rt">Position</span></span></div>
+        <span class="arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+      </div>
+      <div class="node" data-i="1" style="--accent:var(--amber);">
+        <div class="box"><span class="rc" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="16" rx="2"/><path d="M8 3v3"/><path d="M8 10h6"/><path d="M8 14h6"/></svg></span><span class="rl"><span class="rn">Step 2</span><span class="rt">Evidence</span></span></div>
+        <span class="arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+      </div>
+      <div class="node" data-i="2" style="--accent:var(--rust);">
+        <div class="box"><span class="rc" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M4 12h6"/><path d="M4 17h9"/><path d="M15 9l4 3-4 3z"/></svg></span><span class="rl"><span class="rn">Step 3</span><span class="rt">Implication</span></span></div>
+        <span class="arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+      </div>
+      <div class="node" data-i="3" style="--accent:var(--plum);">
+        <div class="box"><span class="rc" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M12 6l7 2-7 2"/><path d="M12 12l-7 2 7 2"/></svg></span><span class="rl"><span class="rn">Step 4</span><span class="rt">Decision</span></span></div>
+        <span class="arrow" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <main id="sim">
+
+    <!-- STAGE 1 -->
+    <section class="stage" id="stage-1" data-stage="1" data-type="single" style="--accent:var(--jade);" aria-labelledby="s1-h">
+      <div class="stage-head">
+        <span class="icon-chip" style="background:var(--jade);" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4.2 4.2 0 0 1 4.2 4.2C16.2 10.6 12 15 12 15s-4.2-4.4-4.2-7.8A4.2 4.2 0 0 1 12 3z"/><circle cx="12" cy="7.1" r="1.4"/><path d="M5 20h14"/></svg></span>
+        <div><p class="st">Stage 1 &middot; Financial Position</p><h2 id="s1-h">Where does HarborPoint stand?</h2></div>
+      </div>
+      <p class="stage-intro">Read the evidence together, then choose the position statement that best captures the overall pattern relevant to this decision.</p>
+
+      <div class="evidence-box">
+        <p class="eb-k">HarborPoint financial evidence</p>
+        <div class="signals">
+          <span class="sig">Revenue <span class="v">+14%</span></span>
+          <span class="sig">Remains profitable</span>
+          <span class="sig">Operating expenses <span class="v">+17%</span></span>
+          <span class="sig">Accounts receivable <span class="v">+20%</span></span>
+          <span class="sig">Inventory <span class="v">+18%</span></span>
+          <span class="sig">Operating cash flow: positive, <span class="v">-7%</span> vs last year</span>
+          <span class="sig">Long-term debt from earlier expansion</span>
+        </div>
+        <p class="ctx">A major customer has offered additional annual orders.</p>
+        <p class="ctx">Another full expansion would need more equipment, inventory, and operating resources.</p>
+      </div>
+
+      <fieldset>
+        <legend class="q-legend">Which is the strongest overall financial position?</legend>
+        <p class="q-hint">Choose one option.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="s1" data-correct="true" /><span class="opt-txt">HarborPoint keeps growing and remains profitable, but pressure from expenses, working capital, and operating cash generation limits how strong its position is for another immediate expansion.</span></label>
+          <label class="opt"><input type="radio" name="s1" /><span class="opt-txt">HarborPoint is financially strong because revenue increased 14%.</span></label>
+          <label class="opt"><input type="radio" name="s1" /><span class="opt-txt">HarborPoint is financially weak because operating cash flow declined.</span></label>
+          <label class="opt"><input type="radio" name="s1" /><span class="opt-txt">HarborPoint cannot grow because it still carries long-term debt.</span></label>
+        </div>
+        <p class="prompt-msg">Select an option to see the feedback.</p>
+      </fieldset>
+
+      <div class="feedback" role="status" aria-live="polite" tabindex="-1">
+        <div class="fh"></div>
+        <p>The strongest position holds the whole picture together: growth and profitability are real strengths, but expenses rising faster than revenue, receivables and inventory climbing, and operating cash generation slipping are real constraints. Reading only revenue, only cash flow, or only debt turns one figure into the whole story.</p>
+      </div>
+
+      <div class="stage-nav">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-check>Check response</button>
+        <button type="button" class="btn btn-dark" data-continue hidden>Add to assessment<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage" id="stage-2" data-stage="2" data-type="multi" style="--accent:var(--amber);" aria-labelledby="s2-h" hidden>
+      <div class="stage-head">
+        <span class="icon-chip" style="background:var(--amber);" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="14" height="16" rx="2"/><path d="M8 3v3"/><path d="M8 10h6"/><path d="M8 14h5"/><path d="M17 17l2 2 3-3.5"/></svg></span>
+        <div><p class="st">Stage 2 &middot; Supporting Evidence</p><h2 id="s2-h">Which evidence supports that position?</h2></div>
+      </div>
+      <p class="stage-intro">A balanced assessment names both strengths and constraints. Select the evidence, not conclusions or assumptions.</p>
+
+      <fieldset>
+        <legend class="q-legend">Select the evidence that supports the position.</legend>
+        <p class="q-hint">Select all that apply.</p>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="s2" data-correct="true" /><span class="opt-txt">Revenue increased 14%, and the company remains profitable.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" data-correct="true" /><span class="opt-txt">Operating cash flow is still positive, but 7% lower than last year.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" data-correct="true" /><span class="opt-txt">Operating expenses increased 17%, faster than revenue.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" data-correct="true" /><span class="opt-txt">Receivables increased 20% and inventory increased 18%, faster than sales.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" data-correct="true" /><span class="opt-txt">The company still carries added long-term debt from the earlier expansion.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" /><span class="opt-txt">A conclusion that the expansion will succeed.</span></label>
+          <label class="opt"><input type="checkbox" name="s2" /><span class="opt-txt">An assumption that the new customer will always pay on time.</span></label>
+        </div>
+        <p class="prompt-msg">Select at least one option to see the feedback.</p>
+      </fieldset>
+
+      <div class="feedback" role="status" aria-live="polite" tabindex="-1">
+        <div class="fh"></div>
+        <p>Strong supporting evidence pairs the strengths (growth, profitability, still-positive cash flow) with the constraints (expenses outpacing revenue, rising receivables and inventory, weaker cash generation, added debt). Together they form a balanced picture.</p>
+        <p>A "conclusion that expansion will succeed" and an "assumption that the customer will always pay" are not evidence. They are guesses that the financial information does not establish.</p>
+      </div>
+
+      <div class="stage-nav">
+        <button type="button" class="backlink" data-back aria-label="Back to previous stage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-check>Check response</button>
+        <button type="button" class="btn btn-dark" data-continue hidden>Add to assessment<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage" id="stage-3" data-stage="3" data-type="single" style="--accent:var(--rust);" aria-labelledby="s3-h" hidden>
+      <div class="stage-head">
+        <span class="icon-chip" style="background:var(--rust);" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M4 12h6"/><path d="M4 17h9"/><path d="M15 8.5l4.5 3.5-4.5 3.5z"/></svg></span>
+        <div><p class="st">Stage 3 &middot; Business Implication</p><h2 id="s3-h">Why does this matter to the decision?</h2></div>
+      </div>
+      <p class="stage-intro">An implication explains the significance of the evidence. It stays grounded in the numbers and avoids predicting an outcome as if it were certain.</p>
+
+      <fieldset>
+        <legend class="q-legend">Which implication is best supported by the evidence?</legend>
+        <p class="q-hint">Choose one option.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="s3" data-correct="true" /><span class="opt-txt">Continued growth gives some financial support for expansion, but rising operating costs, more resources tied up in receivables and inventory, and weaker operating cash generation mean another full expansion could pressure HarborPoint's financial resources.</span></label>
+          <label class="opt"><input type="radio" name="s3" /><span class="opt-txt">The expansion will fail because operating expenses increased.</span></label>
+          <label class="opt"><input type="radio" name="s3" /><span class="opt-txt">Customers will not pay, so the rise in receivables is a serious problem.</span></label>
+          <label class="opt"><input type="radio" name="s3" /><span class="opt-txt">Revenue growth guarantees that the expansion will succeed.</span></label>
+        </div>
+        <p class="prompt-msg">Select an option to see the feedback.</p>
+      </fieldset>
+
+      <div class="feedback" role="status" aria-live="polite" tabindex="-1">
+        <div class="fh"></div>
+        <p>A supported implication explains what the combined evidence may mean: growth helps, but the cost, working capital, and cash-generation pressures could strain resources in another full expansion. It stays grounded and states a possibility.</p>
+        <p>"Will fail," "customers will not pay," and "growth guarantees success" are predictions the evidence does not establish. An implication is not a prediction of the outcome.</p>
+      </div>
+
+      <div class="stage-nav">
+        <button type="button" class="backlink" data-back aria-label="Back to previous stage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-check>Check response</button>
+        <button type="button" class="btn btn-dark" data-continue hidden>Add to assessment<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage" id="stage-4" data-stage="4" data-type="single" style="--accent:var(--plum);" aria-labelledby="s4-h" hidden>
+      <div class="stage-head">
+        <span class="icon-chip" style="background:var(--plum);" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M12 6l7 2.2-7 2.2"/><path d="M12 12.2l-7 2.2 7 2.2"/></svg></span>
+        <div><p class="st">Stage 4 &middot; Decision Consideration</p><h2 id="s4-h">What should management do with this?</h2></div>
+      </div>
+      <p class="stage-intro">The evidence should inform the decision, not make it automatically. Choose the response most supported by HarborPoint's financial evidence.</p>
+
+      <fieldset>
+        <legend class="q-legend">Which decision consideration fits the evidence best?</legend>
+        <p class="q-hint">Choose one option.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="s4" /><span class="opt-txt">Approve the full expansion immediately because revenue is growing.</span></label>
+          <label class="opt"><input type="radio" name="s4" /><span class="opt-txt">Reject the customer opportunity because operating cash flow declined.</span></label>
+          <label class="opt"><input type="radio" name="s4" data-correct="true" /><span class="opt-txt">Limit the immediate commitment while monitoring expenses, collections, inventory, and operating cash generation before making additional investment.</span></label>
+          <label class="opt"><input type="radio" name="s4" /><span class="opt-txt">Borrow enough money to complete the expansion because debt can provide the required cash.</span></label>
+        </div>
+        <p class="prompt-msg">Select an option to see the feedback.</p>
+      </fieldset>
+
+      <div class="feedback" role="status" aria-live="polite" tabindex="-1">
+        <div class="fh"></div>
+        <p>Limiting the immediate commitment while monitoring the unresolved pressures acts on the evidence supporting growth and the evidence constraining a full commitment at the same time. It keeps the decision open rather than letting one figure force it.</p>
+        <p>This is not a universal rule. It is the response most supported by HarborPoint's available financial evidence right now.</p>
+      </div>
+
+      <div class="stage-nav">
+        <button type="button" class="backlink" data-back aria-label="Back to previous stage"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-check>Check response</button>
+        <button type="button" class="btn btn-dark" data-continue hidden>Complete assessment<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BUILD-UP ASSESSMENT PANEL -->
+  <section class="draft" id="draft" aria-labelledby="draft-h" hidden tabindex="-1">
+    <div class="dhead">
+      <span class="icon-chip" style="background:var(--evergreen); width:40px; height:40px;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <h2 id="draft-h">Your managerial assessment</h2>
+    </div>
+    <p class="dsub" id="draft-sub">Each part is added as you complete a stage.</p>
+    <div class="draft-list">
+      <div class="drow" data-step="0"><p class="dk"><span>Financial Position</span></p><p class="dv pending">Complete Stage 1 to add this.</p></div>
+      <div class="drow" data-step="1"><p class="dk"><span>Supporting Evidence</span></p><p class="dv pending">Complete Stage 2 to add this.</p></div>
+      <div class="drow" data-step="2"><p class="dk"><span>Business Implication</span></p><p class="dv pending">Complete Stage 3 to add this.</p></div>
+      <div class="drow" data-step="3"><p class="dk"><span>Decision Consideration</span></p><p class="dv pending">Complete Stage 4 to add this.</p></div>
+    </div>
+    <p class="dnote" id="draft-note"><strong>Built from connected evidence.</strong> This assessment reads across the financial statements rather than resting on one isolated result. It informs the decision; management still weighs it and decides.</p>
+  </section>
+
+  <!-- KNOWLEDGE CHECK -->
+  <section class="kc" id="kc" aria-labelledby="kc-h" hidden>
+    <div class="kc-head">
+      <span class="icon-chip" style="background:var(--plum); width:44px; height:44px;" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a2 2 0 0 1 2 2 2 2 0 0 0 2 2 2 2 0 0 1 2 2v6a2 2 0 0 1-2 2 2 2 0 0 0-2 2 2 2 0 0 1-2 2H9a2 2 0 0 1-2-2 2 2 0 0 0-2-2 2 2 0 0 1-2-2V9a2 2 0 0 1 2-2 2 2 0 0 0 2-2 2 2 0 0 1 2-2z"/></svg></span>
+      <div><p class="mono-kick">Check your understanding</p><h2 id="kc-h">Knowledge check</h2></div>
+    </div>
+    <p>Three short questions on building a managerial assessment. Pick an answer for instant feedback, and use Try Again for another go. Nothing is scored or saved.</p>
+
+    <form id="kc-form" novalidate>
+      <fieldset class="kc-q" data-correct="a">
+        <legend><span class="qtag">Question 1</span>Which statement represents a financial position rather than a list of figures or a recommendation?</legend>
+        <div class="kc-opts" role="group" aria-label="Question 1 options">
+          <button type="button" class="kc-opt" data-opt="a"><span class="letter" aria-hidden="true">A</span><span>HarborPoint continues to grow and remain profitable, but rising costs and weaker operating cash generation create financial pressure.</span></button>
+          <button type="button" class="kc-opt" data-opt="b"><span class="letter" aria-hidden="true">B</span><span>Revenue +14%, operating expenses +17%, receivables +20%, inventory +18%.</span></button>
+          <button type="button" class="kc-opt" data-opt="c"><span class="letter" aria-hidden="true">C</span><span>HarborPoint should approve the full expansion now.</span></button>
+          <button type="button" class="kc-opt" data-opt="d"><span class="letter" aria-hidden="true">D</span><span>HarborPoint should reject the new customer orders.</span></button>
+        </div>
+        <div class="kc-fb" role="status" aria-live="polite"></div>
+        <button type="button" class="kc-retry"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Try again</button>
+      </fieldset>
+
+      <fieldset class="kc-q" data-correct="a">
+        <legend><span class="qtag">Question 2</span>Which evidence is most relevant when considering whether HarborPoint can support additional expansion?</legend>
+        <div class="kc-opts" role="group" aria-label="Question 2 options">
+          <button type="button" class="kc-opt" data-opt="a"><span class="letter" aria-hidden="true">A</span><span>Whether operating cash generation and working-capital demands (receivables and inventory) can support added commitments.</span></button>
+          <button type="button" class="kc-opt" data-opt="b"><span class="letter" aria-hidden="true">B</span><span>Revenue growth on its own, since higher sales confirm the company can expand.</span></button>
+          <button type="button" class="kc-opt" data-opt="c"><span class="letter" aria-hidden="true">C</span><span>The exact wording of the customer's order request.</span></button>
+          <button type="button" class="kc-opt" data-opt="d"><span class="letter" aria-hidden="true">D</span><span>Whether competitors happen to be expanding this year.</span></button>
+        </div>
+        <div class="kc-fb" role="status" aria-live="polite"></div>
+        <button type="button" class="kc-retry"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Try again</button>
+      </fieldset>
+
+      <fieldset class="kc-q" data-correct="c">
+        <legend><span class="qtag">Question 3</span>When the evidence shows both financial strengths and unresolved pressures, which decision consideration is best supported?</legend>
+        <div class="kc-opts" role="group" aria-label="Question 3 options">
+          <button type="button" class="kc-opt" data-opt="a"><span class="letter" aria-hidden="true">A</span><span>Proceed with the full expansion right away because there are some positives.</span></button>
+          <button type="button" class="kc-opt" data-opt="b"><span class="letter" aria-hidden="true">B</span><span>Abandon all growth plans because there are some concerns.</span></button>
+          <button type="button" class="kc-opt" data-opt="c"><span class="letter" aria-hidden="true">C</span><span>Limit the immediate commitment and monitor the unresolved pressures before investing further.</span></button>
+          <button type="button" class="kc-opt" data-opt="d"><span class="letter" aria-hidden="true">D</span><span>Wait indefinitely and take no action of any kind.</span></button>
+        </div>
+        <div class="kc-fb" role="status" aria-live="polite"></div>
+        <button type="button" class="kc-retry"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Try again</button>
+      </fieldset>
+    </form>
+  </section>
+
+  <footer>ACC2250 &middot; Accounting for Managers &middot; Practice Activity</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ICON = {
+    ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5 5-5.5"/></svg>',
+    warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>',
+    note:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>'
+  };
+  var TAGIC = {
+    ok:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6"/></svg>',
+    warn:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/></svg>',
+    lower:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>'
+  };
+  var STEP_NAMES = ['Financial Position','Supporting Evidence','Business Implication','Decision Consideration'];
+  var DRAFT_TEXT = [
+    'HarborPoint continues to grow and remain profitable, but operating expenses, working-capital demands, and weaker operating cash generation create financial pressure.',
+    'Revenue increased 14%, but operating expenses increased 17%, receivables increased 20%, inventory increased 18%, and operating cash flow declined 7% while remaining positive.',
+    'Additional expansion could increase financial commitments while existing growth pressures continue to absorb operating resources and cash.',
+    'Management should limit the size of the immediate commitment and continue monitoring the unresolved financial pressures before proceeding with additional production investment.'
+  ];
+
+  var stages = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+  var railNodes = Array.prototype.slice.call(document.querySelectorAll('#rail .node'));
+  var railStep = document.getElementById('rail-step');
+  var draft = document.getElementById('draft');
+  var draftRows = Array.prototype.slice.call(document.querySelectorAll('#draft .drow'));
+  var draftNote = document.getElementById('draft-note');
+  var draftSub = document.getElementById('draft-sub');
+  var draftH = document.getElementById('draft-h');
+  var kc = document.getElementById('kc');
+  var currentIndex = 0;
+
+  function updateRail(){
+    railNodes.forEach(function(n, i){ n.classList.remove('active','done'); if(i < currentIndex) n.classList.add('done'); else if(i === currentIndex) n.classList.add('active'); });
+    railStep.textContent = 'Step ' + (currentIndex + 1) + ' of 4: ' + STEP_NAMES[currentIndex];
+  }
+  function showStage(i){ stages.forEach(function(s, idx){ s.hidden = idx !== i; }); currentIndex = i; updateRail(); }
+  function addTag(label, cls, icon){ var t = document.createElement('span'); t.className = 'opt-tag ' + cls; t.innerHTML = TAGIC[icon] + '<span>' + label + '</span>'; return t; }
+  function fillDraft(i){
+    var row = draftRows[i];
+    if(row.classList.contains('filled')) return;
+    row.classList.add('filled');
+    var dv = row.querySelector('.dv');
+    dv.classList.remove('pending');
+    dv.textContent = DRAFT_TEXT[i];
+    draft.hidden = false;
+  }
+
+  function handleCheck(stage){
+    var type = stage.getAttribute('data-type');
+    var inputs = Array.prototype.slice.call(stage.querySelectorAll('input'));
+    var prompt = stage.querySelector('.prompt-msg');
+    var chosen = inputs.filter(function(inp){ return inp.checked; });
+    if(chosen.length === 0){ prompt.classList.add('show'); return; }
+    prompt.classList.remove('show');
+    var checkBtn = stage.querySelector('[data-check]');
+    var contBtn = stage.querySelector('[data-continue]');
+    var feedback = stage.querySelector('.feedback');
+    var fh = feedback.querySelector('.fh');
+    inputs.forEach(function(inp){ inp.disabled = true; });
+
+    if(type === 'single'){
+      var correct = chosen[0].dataset.correct === 'true';
+      inputs.forEach(function(inp){
+        var lbl = inp.closest('.opt');
+        var isCorrect = inp.dataset.correct === 'true';
+        if(inp.checked && isCorrect){ lbl.classList.add('sel-correct'); lbl.appendChild(addTag('Your choice, strongest','ok','ok')); }
+        else if(inp.checked && !isCorrect){ lbl.classList.add('sel-wrong'); lbl.appendChild(addTag('Your choice','warn','warn')); }
+        else if(!inp.checked && isCorrect){ lbl.classList.add('reveal-key'); lbl.appendChild(addTag('Strongest choice','ok','ok')); }
+      });
+      feedback.classList.add(correct ? 'ok' : 'warn');
+      fh.innerHTML = '<span class="fic">' + (correct ? ICON.ok : ICON.warn) + '</span>' + (correct ? 'Strong choice' : 'Worth reconsidering');
+    } else {
+      inputs.forEach(function(inp){
+        var lbl = inp.closest('.opt');
+        var isCorrect = inp.dataset.correct === 'true';
+        if(inp.checked && isCorrect){ lbl.classList.add('sel-correct'); lbl.appendChild(addTag('Evidence','ok','ok')); }
+        else if(inp.checked && !isCorrect){ lbl.classList.add('sel-lower'); lbl.appendChild(addTag('Not evidence','lower','lower')); }
+        else if(!inp.checked && isCorrect){ lbl.classList.add('reveal-key'); lbl.appendChild(addTag('Also evidence','ok','ok')); }
+      });
+      feedback.classList.add('note');
+      fh.innerHTML = '<span class="fic">' + ICON.note + '</span>' + 'How a manager would build this';
+    }
+    feedback.classList.add('show');
+    checkBtn.hidden = true;
+    contBtn.hidden = false;
+    feedback.focus();
+  }
+
+  function handleContinue(){
+    fillDraft(currentIndex);
+    if(currentIndex < stages.length - 1){
+      showStage(currentIndex + 1);
+      stages[currentIndex].scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      railNodes.forEach(function(n){ n.classList.remove('active'); n.classList.add('done'); });
+      railStep.textContent = 'All 4 steps complete';
+      stages[currentIndex].hidden = true;
+      draftH.textContent = 'Your completed managerial assessment';
+      draftSub.textContent = 'Assembled from connected financial evidence across the statements.';
+      draftNote.classList.add('show');
+      kc.hidden = false;
+      draft.scrollIntoView({behavior:'smooth', block:'start'});
+      draft.focus();
+    }
+  }
+
+  stages.forEach(function(stage){
+    stage.querySelector('[data-check]').addEventListener('click', function(){ handleCheck(stage); });
+    stage.querySelector('[data-continue]').addEventListener('click', handleContinue);
+    var back = stage.querySelector('[data-back]');
+    if(back){ back.addEventListener('click', function(){ if(currentIndex > 0){ showStage(currentIndex - 1); stages[currentIndex].scrollIntoView({behavior:'smooth', block:'start'}); } }); }
+    stage.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('change', function(){ stage.querySelector('.prompt-msg').classList.remove('show'); }); });
+  });
+  updateRail();
+
+  var kcExplain = {
+    1:'A financial position summarizes the overall pattern in plain terms. Option A does that. A raw list of figures is data, not a position, and the recommendations in C and D skip straight to a decision.',
+    2:'Whether cash generation and working-capital demands can support new commitments is the evidence that speaks to capacity for expansion. Revenue alone is not sufficient, and the order wording or competitors are not the financial evidence here.',
+    3:'Mixed evidence supports a measured step: act on the strengths while monitoring the unresolved pressures. Going all in, abandoning growth, or freezing indefinitely each ignore half of the evidence.'
+  };
+  document.querySelectorAll('.kc-q').forEach(function(q, qi){
+    var correct = q.getAttribute('data-correct');
+    var opts = Array.prototype.slice.call(q.querySelectorAll('.kc-opt'));
+    var fb = q.querySelector('.kc-fb');
+    var retry = q.querySelector('.kc-retry');
+    var qNum = qi + 1;
+    function reset(){ opts.forEach(function(o){ o.removeAttribute('data-state'); }); fb.className = 'kc-fb'; fb.innerHTML = ''; retry.classList.remove('show'); }
+    opts.forEach(function(opt){
+      opt.addEventListener('click', function(){
+        opts.forEach(function(o){ o.removeAttribute('data-state'); });
+        var isRight = opt.getAttribute('data-opt') === correct;
+        if(isRight){
+          opt.setAttribute('data-state','correct');
+          fb.className = 'kc-fb show correct';
+          fb.innerHTML = '<div class="fh"><span>' + ICON.ok + '</span> Correct</div><div>' + kcExplain[qNum] + '</div>';
+        } else {
+          opt.setAttribute('data-state','wrong');
+          opts.forEach(function(o){ if(o.getAttribute('data-opt') === correct){ o.setAttribute('data-state','key'); } });
+          fb.className = 'kc-fb show wrong';
+          fb.innerHTML = '<div class="fh"><span>' + ICON.warn + '</span> Not quite</div><div>' + kcExplain[qNum] + '</div>';
+        }
+        retry.classList.add('show');
+      });
+    });
+    retry.addEventListener('click', function(){ reset(); opts[0].focus(); });
+  });
+})();
+</script>
+</body>
+</html>
